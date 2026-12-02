@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STUBUU - Your Study Buddy</title>
+    <meta name="description"
+        content="STUBUU is your personal study companion for focus sessions, task management, and academic resources.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&family=Orbitron:wght@400;500;700&family=Playfair+Display:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="themes.css">
+    <script src="https://js.puter.com/v2/"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+</head>
+
+<body>
+
+    <button id="theme-toggle" title="Toggle Theme" data-i18n-title="toggleTheme">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <section id="auth-section">
+        <div class="login-container">
+            <h1 class="logo">STUBUU <span>.</span></h1>
+            <p class="tagline">"Give a man a fish, and you feed him for a day; teach a man to fish, and you feed him for
+                a lifetime."</p>
+
+            <div class="auth-box">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" data-tab="signin" data-i18n="signIn">Sign In</button>
+                    <button class="auth-tab" data-tab="signup" data-i18n="signUp">Sign Up</button>
+                </div>
+
+                <!-- Sign In Form -->
+                <div class="auth-form active" id="signin-form">
+                    <h2 data-i18n="welcomeBack">Welcome Back</h2>
+                    <p data-i18n="signInSubtitle">Sign in to continue your journey.</p>
+                    <div class="form-group">
+                        <label for="signin-email" data-i18n="emailLabel">Email</label>
+                        <input type="email" id="signin-email" placeholder="Enter your email" data-i18n-placeholder="emailPlaceholder">
+                    </div>
+                    <div class="form-group">
+                        <label for="signin-password" data-i18n="passwordLabel">Password</label>
+                        <input type="password" id="signin-password" placeholder="Enter your password" data-i18n-placeholder="passwordPlaceholder">
+                    </div>
+                    <div class="auth-error" id="signin-error"></div>
+                    <button class="btn-primary auth-submit" id="signin-btn" data-i18n="signIn">Sign In</button>
+                </div>
+
+                <!-- Sign Up Form -->
+                <div class="auth-form" id="signup-form">
+                    <h2 data-i18n="createAccount">Create Account</h2>
+                    <p data-i18n="signUpSubtitle">Join STUBUU and start organizing your studies.</p>
+                    <div class="form-group">
+                        <label for="signup-email" data-i18n="emailLabel">Email</label>
+                        <input type="email" id="signup-email" placeholder="Enter your email" data-i18n-placeholder="emailPlaceholder">
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-password" data-i18n="passwordLabel">Password</label>
+                        <input type="password" id="signup-password" placeholder="Create a password" data-i18n-placeholder="createPasswordPlaceholder">
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-confirm" data-i18n="confirmPasswordLabel">Confirm Password</label>
+                        <input type="password" id="signup-confirm" placeholder="Confirm your password" data-i18n-placeholder="confirmPasswordPlaceholder">
+                    </div>
+                    <div class="auth-error" id="signup-error"></div>
+                    <button class="btn-primary auth-submit" id="signup-btn" data-i18n="createAccount">Create Account</button>
+                </div>
+
+                <div class="auth-puter-section" id="auth-social-section">
+                    <div class="auth-divider"><span data-i18n="orDivider">or</span></div>
+                    <div class="auth-social-buttons">
+                        <button type="button" class="auth-google-btn" id="google-auth-btn">
+                            <svg class="google-logo-svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                            </svg>
+                            <span data-i18n="continueWithGoogle">Continue with Google</span>
+                        </button>
+                        <button type="button" class="btn-secondary auth-puter-btn" id="puter-auth-btn">
+                            <i class="fas fa-cloud"></i> <span data-i18n="continueWithPuter">Continue with Puter</span>
+                        </button>
+                    </div>
+                    <div class="auth-error" id="puter-auth-error"></div>
+                </div>
+
+                <div class="google-puter-link-panel" id="google-puter-link-panel" style="display: none;">
+                    <div class="google-link-icon"><i class="fas fa-link"></i></div>
+                    <h2 data-i18n="googlePuterLinkTitle">Connect Your Puter Account</h2>
+                    <div class="google-link-badge" id="google-link-email-badge"></div>
+                    <p id="google-puter-link-desc" class="google-link-desc"></p>
+                    <div class="auth-error" id="google-puter-error"></div>
+                    <button type="button" class="btn-primary auth-submit" id="link-google-puter-btn">
+                        <i class="fas fa-cloud"></i> <span data-i18n="connectPuterAccountBtn">Sign in / Sign up on Puter</span>
+                    </button>
+                    <button type="button" class="btn-secondary auth-puter-btn" id="cancel-google-link-btn" data-i18n="useAnotherAccountBtn">
+                        Use a different account
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="app-container">
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-small"><i class="fas fa-graduation-cap"></i> <span>STUBUU</span></div>
+                <button id="sidebar-toggle" title="Toggle Menu" data-i18n-title="toggleMenu">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            <ul>
+                <li class="nav-item active" onclick="showPage('dashboard')">
+                    <a href="#"><i class="fas fa-home"></i> <span data-i18n="dashboard">Dashboard</span></a>
+                </li>
+                <li class="nav-item" onclick="showPage('schedule')">
+                    <a href="#"><i class="fas fa-calendar-alt"></i> <span data-i18n="schedule">Schedule</span></a>
+                </li>
+                <li class="nav-item" onclick="showPage('resources')">
+                    <a href="#"><i class="fas fa-book-open"></i> <span data-i18n="resources">Resources</span></a>
+                </li>
+                <li class="nav-item" onclick="showPage('progress')">
+                    <a href="#"><i class="fas fa-chart-line"></i> <span data-i18n="progress">Progress</span></a>
+                </li>
+                <li class="nav-item" onclick="showPage('reflections')">
+                    <a href="#"><i class="fas fa-journal-whills"></i> <span data-i18n="reflections">Reflections</span></a>
+                </li>
+                <li class="nav-item" onclick="showPage('settings')">
+                    <a href="#"><i class="fas fa-cog"></i> <span data-i18n="settings">Settings</span></a>
+                </li>
+            </ul>
+            <div class="user-profile" onclick="showPage('settings')">
+                <div id="sidebar-avatar-container" class="avatar-container">
+                    <img id="sidebar-avatar" src="https://ui-avatars.com/api/?name=Student&background=2563eb&color=fff"
+                        alt="User" class="avatar">
+                    <i id="sidebar-avatar-icon" class="fas fa-user avatar-icon" style="display: none;"></i>
+                </div>
+                <span id="sidebar-username">Student</span>
+            </div>
+            <button class="signout-btn" onclick="signOut()">
+                <i class="fas fa-sign-out-alt"></i> <span data-i18n="signOut">Sign Out</span>
+            </button>
+        </nav>
+
+        <main class="main-content">
+
+            <header>
+                <div class="header-row">
+
+                    <div class="greeting">
+                        <h2 id="greeting-text">Welcome, Scholar!</h2>
+                        <div class="quote-wrapper">
+                            <i class="fas fa-quote-left"></i>
+                            <p id="daily-quote">Loading inspiration...</p>
+                        </div>
+                    </div>
+                    <div class="weather-clock-widget">
+                        <div class="clock-display" id="clock-display">00:00</div>
+                        <div class="weather-display" id="weather-display">
+                            <i class="fas fa-cloud"></i>
+                            <span id="weather-text">Checking weather...</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- DASHBOARD PAGE -->
+            <div id="page-dashboard" class="page-section active">
+                <div class="dashboard-grid">
+                    <div class="card study-card">
+                        <h3><i class="fas fa-clock"></i> <span data-i18n="focusSession">Focus Session</span></h3>
+                        <div class="timer-settings">
+                            <div class="setting-group">
+                                <label for="focus-subject" data-i18n="subjectLabel">Subject:</label>
+                                <select id="focus-subject">
+                                    <option value="Math" data-i18n="subjectMath">Math</option>
+                                    <option value="Science" data-i18n="subjectScience">Science</option>
+                                    <option value="English" data-i18n="subjectEnglish">English</option>
+                                    <option value="Arts" data-i18n="subjectArts">Arts</option>
+                                    <option value="Other" selected data-i18n="subjectOther">Other</option>
+                                </select>
+                            </div>
+                            <div class="setting-group">
+                                <label for="timer-duration" data-i18n="durationLabel">Duration:</label>
+                                <select id="timer-duration">
+                                    <option value="15" data-i18n="dur15">15 min</option>
+                                    <option value="25" selected data-i18n="dur25Pomodoro">25 min (Pomodoro)</option>
+                                    <option value="45" data-i18n="dur45">45 min</option>
+                                    <option value="60" data-i18n="dur60">60 min</option>
+                                    <option value="90" data-i18n="dur90">90 min</option>
+                                    <option value="120" data-i18n="dur120">120 min</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="timer-display" id="timer">25:00</div>
+                        <div class="timer-controls">
+                            <button id="start-timer" class="btn-primary" data-i18n="startFocus">Start Focus</button>
+                            <button id="reset-timer" class="btn-secondary" data-i18n="reset">Reset</button>
+                        </div>
+                        <div class="session-stats">
+                            <p class="status-text"><span data-i18n="sessionsTodayLabel">Sessions today:</span> <span id="sessions-today">0</span></p>
+                            <p class="status-text"><span data-i18n="totalFocusTimeLabel">Total focus time:</span> <span id="total-focus-time">0h 0m</span></p>
+                        </div>
+                    </div>
+
+                    <div class="card schedule-card">
+                        <h3><i class="fas fa-list-check"></i> <span data-i18n="quickTasks">Quick Tasks</span></h3>
+                        <ul class="task-list" id="task-list">
+                        </ul>
+                        <div class="add-task-wrapper">
+                            <div class="task-input-group">
+                                <input type="text" id="new-task-input" placeholder="Add a new task..." data-i18n-placeholder="newTaskPlaceholder">
+                                <input type="date" id="task-due-date" title="Due date (optional)" data-i18n-title="dueDateTitle">
+                                <button id="add-task-btn"><i class="fas fa-plus"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card ai-card" id="ai-card">
+                        <div class="ai-header">
+                            <h3><i class="fas fa-robot"></i> STU-BOT</h3>
+                            <div class="ai-status">
+                                <button type="button" class="puter-inline-signin-btn" id="stubot-puter-signin-btn" style="display: none;">
+                                    <i class="fas fa-sign-in-alt"></i> <span data-i18n="puterSignInBtn">Sign in with Puter</span>
+                                </button>
+                                <span id="ai-connection-status" class="status-dot offline"
+                                    title="Puter.js AI: Checking..."></span>
+                                <button class="settings-icon" id="toggle-maximize-ai" title="Maximize"><i
+                                        class="fas fa-expand"></i></button>
+                                <button class="settings-icon" id="open-ai-settings"><i class="fas fa-cog"></i></button>
+                            </div>
+                        </div>
+                        <div class="ai-avatar-display" id="ai-avatar-display">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="chat-window" id="chat-window">
+                            <!-- Welcome state — visible until user sends first message -->
+                            <div class="chat-welcome" id="chat-welcome">
+                                <div class="chat-welcome-icon">
+                                    <i class="fas fa-robot"></i>
+                                </div>
+                                <h2 class="chat-welcome-title" data-i18n="aiWelcomeTitle">Hey! I'm STU-BOT</h2>
+                                <p class="chat-welcome-subtitle" data-i18n="aiWelcomeSubtitle">Your AI study companion — ask me anything about your
+                                    studies.</p>
+                                <div class="chat-welcome-chips">
+                                    <span class="welcome-chip"><i class="fas fa-lightbulb"></i> <span data-i18n="studyTips">Study Tips</span></span>
+                                    <span class="welcome-chip"><i class="fas fa-brain"></i> <span data-i18n="criticalThinking">Critical Thinking</span></span>
+                                    <span class="welcome-chip"><i class="fas fa-calculator"></i> <span data-i18n="mathHelp">Math Help</span></span>
+                                    <span class="welcome-chip"><i class="fas fa-flask"></i> <span data-i18n="scienceQA">Science Q&A</span></span>
+                                </div>
+                                <div class="chat-suggested-prompts" id="chat-suggested-prompts">
+                                    <button class="suggested-prompt"
+                                        data-prompt="Explain photosynthesis in simple terms">
+                                        <i class="fas fa-seedling"></i> <span data-i18n="promptPhotosynthesis">Explain photosynthesis in simple terms</span>
+                                    </button>
+                                    <button class="suggested-prompt"
+                                        data-prompt="Help me understand quadratic equations">
+                                        <i class="fas fa-square-root-alt"></i> <span data-i18n="promptQuadratic">Help me understand quadratic equations</span>
+                                    </button>
+                                    <button class="suggested-prompt"
+                                        data-prompt="Give me 5 tips to study more effectively">
+                                        <i class="fas fa-graduation-cap"></i> <span data-i18n="promptStudyTips">Give me 5 tips to study more effectively</span>
+                                    </button>
+                                    <button class="suggested-prompt" data-prompt="Summarize the causes of World War II">
+                                        <i class="fas fa-globe-americas"></i> <span data-i18n="promptWWII">Summarize the causes of World War II</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="message bot-msg" data-i18n="aiInitialMsg">Hi! I'm STU-BOT. Ask me any study question!</div>
+                        </div>
+                        <div class="chat-input-area">
+                            <input type="text" id="chat-input" placeholder="Ask STU-BOT a study question..." data-i18n-placeholder="chatInputPlaceholder">
+                            <button id="send-chat"><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCHEDULE PAGE -->
+            <div id="page-schedule" class="page-section">
+                <div class="card full-width-card">
+                    <div class="schedule-header">
+                        <h3><i class="fas fa-calendar-week"></i> <span data-i18n="weeklySchedule">Weekly Schedule</span></h3>
+                        <button id="add-event-btn" class="btn-primary btn-sm"><i class="fas fa-plus"></i> <span data-i18n="addEvent">Add
+                            Event</span></button>
+                    </div>
+                    <p class="subtext" data-i18n="scheduleSubtext">Click on any slot to edit. Changes are saved automatically.</p>
+
+                    <div class="schedule-grid" id="schedule-grid">
+                        <!-- Schedule will be rendered by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- RESOURCES PAGE -->
+            <div id="page-resources" class="page-section">
+                <div class="card full-width-card">
+                    <div class="resources-header">
+                        <h3><i class="fas fa-book"></i> <span data-i18n="studyResources">Study Resources</span></h3>
+                        <button id="add-resource-btn" class="btn-primary btn-sm"><i class="fas fa-plus"></i> <span data-i18n="addResource">Add
+                            Resource</span></button>
+                    </div>
+                    <div class="resource-container" id="resource-container">
+                        <!-- Resources will be rendered by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Add Resource Form (Moved to Modal) -->
+            </div>
+
+            <!-- IB RELATED WEBSITES PAGE -->
+            <div id="page-ib-websites" class="page-section">
+                <div class="card full-width-card">
+                    <div class="ib-page-header">
+                        <div class="ib-header-left">
+                            <button id="ib-back-to-resources" class="btn-secondary btn-sm">
+                                <i class="fas fa-arrow-left"></i> <span data-i18n="backToResources">Back to Resources</span>
+                            </button>
+                            <h3><i class="fas fa-compass"></i> <span data-i18n="ibWebsitesTitle">IB Related Websites</span></h3>
+                        </div>
+                        <span id="ib-weekly-quota-badge" class="ib-quota-badge">0 / 50</span>
+                    </div>
+                    <p class="subtext ib-page-subtitle" data-i18n="ibWebsitesSubtitle">Curated IB subject websites tailored to your study preferences.</p>
+
+                    <div class="ib-toolbar">
+                        <div class="ib-search-wrapper">
+                            <i class="fas fa-search"></i>
+                            <input type="search" id="ib-search-input" placeholder="Search IB subjects, topics, or websites (e.g. Math AA, TOK, Biology)..." data-i18n-placeholder="ibSearchPlaceholder">
+                        </div>
+                        <button id="ib-preferences-btn" class="btn-primary ib-preferences-btn">
+                            <i class="fas fa-sliders-h"></i> <span data-i18n="ibPreferencesBtn">Preferences</span>
+                        </button>
+                    </div>
+
+                    <div id="ib-active-prefs" class="ib-active-prefs" style="display: none;"></div>
+                    <div id="ib-limit-notice" class="ib-limit-notice" style="display: none;" data-i18n="ibWeeklyLimitReached">
+                        Weekly limit of 50 suggested websites reached. Your quota resets next week!
+                    </div>
+
+                    <div id="ib-websites-list" class="ib-websites-list">
+                        <!-- Website suggestions rendered by JavaScript -->
+                    </div>
+
+                    <div id="ib-load-more-container" class="ib-load-more-container" style="display: none;">
+                        <button id="ib-load-more-btn" class="btn-secondary"></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROGRESS PAGE -->
+            <div id="page-progress" class="page-section">
+                <div class="dashboard-grid">
+                    <div class="card" id="achievements-card">
+                        <div class="achievements-header">
+                            <h3><i class="fas fa-trophy"></i> <span data-i18n="achievements">Achievements</span></h3>
+                            <span id="weekly-achievements-status" class="weekly-achievements-status">0 / 6</span>
+                        </div>
+                        <div id="weekly-streak-banner" class="weekly-streak-banner" style="display: none;">
+                            <span id="weekly-streak-effect-label"></span>
+                            <button id="replay-weekly-effect-btn" class="btn-secondary btn-sm" style="display: none;" data-i18n="weeklyReplayEffect">Replay Effect</button>
+                        </div>
+                        <div class="badge-container" id="badge-container">
+                            <!-- Badges will be rendered by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3><i class="fas fa-chart-pie"></i> <span data-i18n="studyBreakdown">Study Breakdown</span></h3>
+                        <div class="chart-placeholder">
+                            <div class="bar-chart" id="study-chart">
+                                <!-- Chart will be rendered by JavaScript -->
+                            </div>
+                        </div>
+                        <p class="subtext chart-description" data-i18n="studyBreakdownDesc">Compares your completed focus session time across subjects so you can see where your study effort goes.</p>
+                    </div>
+
+                    <div class="card">
+                        <h3><i class="fas fa-calendar"></i> <span data-i18n="calendar">Calendar</span></h3>
+                        <div class="calendar-widget" id="calendar-widget">
+                            <div class="calendar-header">
+                                <button class="calendar-nav-btn" id="prev-month"><i
+                                        class="fas fa-chevron-left"></i></button>
+                                <span class="calendar-month-year" id="calendar-month-year"></span>
+                                <button class="calendar-nav-btn" id="next-month"><i
+                                        class="fas fa-chevron-right"></i></button>
+                            </div>
+                            <div class="calendar-weekdays">
+                                <span data-i18n="sun">Sun</span>
+                                <span data-i18n="mon">Mon</span>
+                                <span data-i18n="tue">Tue</span>
+                                <span data-i18n="wed">Wed</span>
+                                <span data-i18n="thu">Thu</span>
+                                <span data-i18n="fri">Fri</span>
+                                <span data-i18n="sat">Sat</span>
+                            </div>
+                            <div class="calendar-days" id="calendar-days">
+                                <!-- Days will be rendered by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card full-span">
+                        <h3><i class="fas fa-calendar-check"></i> <span data-i18n="weeklySummary">Weekly Summary</span></h3>
+                        <div class="summary-stats">
+                            <div class="stat-item">
+                                <i class="fas fa-clock"></i>
+                                <div class="stat-info">
+                                    <span class="stat-value" id="weekly-focus-time">0h 0m</span>
+                                    <span class="stat-label" data-i18n="focusTime">Focus Time</span>
+                                </div>
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-check-circle"></i>
+                                <div class="stat-info">
+                                    <span class="stat-value" id="weekly-tasks-completed">0</span>
+                                    <span class="stat-label" data-i18n="tasksCompleted">Tasks Completed</span>
+                                </div>
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-fire"></i>
+                                <div class="stat-info">
+                                    <span class="stat-value" id="current-streak">0</span>
+                                    <span class="stat-label" data-i18n="dayStreak">Day Streak</span>
+                                </div>
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-bullseye"></i>
+                                <div class="stat-info">
+                                    <span class="stat-value" id="focus-sessions-count">0</span>
+                                    <span class="stat-label" data-i18n="focusSessions">Focus Sessions</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REFLECTIONS PAGE -->
+            <div id="page-reflections" class="page-section">
+                <div class="reflections-header">
+                    <h3><i class="fas fa-journal-whills"></i> <span data-i18n="weeklyReflections">Weekly Reflections</span></h3>
+                    <button id="add-reflection-btn" class="btn-primary btn-sm"><i class="fas fa-plus"></i> <span data-i18n="addReflection">Add
+                        Reflection</span></button>
+                </div>
+                <p class="subtext reflections-subtext" data-i18n="reflectionsSubtext">Track your personal achievements, challenges, and goals each
+                    week. Use AI coaching to get actionable suggestions.</p>
+
+                <div class="reflections-container" id="reflections-container">
+                    <!-- Reflections will be rendered by JavaScript -->
+                    <div class="reflections-empty" id="reflections-empty">
+                        <i class="fas fa-feather-alt"></i>
+                        <h4 data-i18n="noReflectionsYet">No reflections yet</h4>
+                        <p data-i18n="noReflectionsDesc">Start journaling your weekly achievements and let AI help you grow!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SETTINGS PAGE -->
+            <div id="page-settings" class="page-section">
+                <div class="settings-grid">
+                    <!-- Row 1: Profile Settings + AI Settings -->
+                    <div class="card settings-card">
+                        <h3><i class="fas fa-user"></i> <span data-i18n="profileSettings">Profile Settings</span></h3>
+                        <div class="form-group">
+                            <label for="settings-name" data-i18n="displayName">Display Name</label>
+                            <input type="text" id="settings-name" placeholder="Your name" data-i18n-placeholder="yourNamePlaceholder">
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="profilePicture">Profile Picture</label>
+                            <div class="avatar-picker-container">
+                                <div class="avatar-preview-large" id="settings-avatar-container">
+                                    <img id="settings-avatar-preview"
+                                        src="https://ui-avatars.com/api/?name=Student&background=2563eb&color=fff"
+                                        alt="Avatar">
+                                    <i id="settings-avatar-icon" class="fas fa-user settings-avatar-icon"
+                                        style="display: none;"></i>
+                                </div>
+
+                                <div class="avatar-customization">
+                                    <!-- Preset Avatars Section -->
+                                    <label class="avatar-section-label" data-i18n="chooseAvatar">Choose an Avatar</label>
+                                    <div class="preset-avatars" id="preset-avatars">
+                                        <div class="preset-avatar-option selected" data-avatar="initials"
+                                            title="Your Initials" data-i18n-title="yourInitials">
+                                            <i class="fas fa-font"></i>
+                                        </div>
+                                        <div class="preset-avatar-option" data-avatar="fa-user" title="User" data-i18n-title="avatarUser">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                        <div class="preset-avatar-option" data-avatar="fa-user-astronaut"
+                                            title="Astronaut" data-i18n-title="avatarAstronaut">
+                                            <i class="fas fa-user-astronaut"></i>
+                                        </div>
+                                        <div class="preset-avatar-option" data-avatar="fa-user-graduate"
+                                            title="Graduate" data-i18n-title="avatarGraduate">
+                                            <i class="fas fa-user-graduate"></i>
+                                        </div>
+                                        <div class="preset-avatar-option" data-avatar="fa-user-ninja" title="Ninja" data-i18n-title="avatarNinja">
+                                            <i class="fas fa-user-ninja"></i>
+                                        </div>
+                                        <div class="preset-avatar-option" data-avatar="fa-cat" title="Cat" data-i18n-title="avatarCat">
+                                            <i class="fas fa-cat"></i>
+                                        </div>
+                                        <div class="preset-avatar-option" data-avatar="fa-dragon" title="Dragon" data-i18n-title="avatarDragon">
+                                            <i class="fas fa-dragon"></i>
+                                        </div>
+                                        <div class="preset-avatar-option" data-avatar="fa-ghost" title="Ghost" data-i18n-title="avatarGhost">
+                                            <i class="fas fa-ghost"></i>
+                                        </div>
+                                    </div>
+
+                                    <!-- Upload Section -->
+                                    <!-- Color Options -->
+
+                                    <!-- Color Options -->
+                                    <label class="avatar-section-label" data-i18n="avatarBgColor">Avatar Background Color</label>
+                                    <div class="avatar-colors">
+                                        <button class="color-btn active" data-color="2563eb"
+                                            style="background: #2563eb;"></button>
+                                        <button class="color-btn" data-color="10b981"
+                                            style="background: #10b981;"></button>
+                                        <button class="color-btn" data-color="ef4444"
+                                            style="background: #ef4444;"></button>
+                                        <button class="color-btn" data-color="f59e0b"
+                                            style="background: #f59e0b;"></button>
+                                        <button class="color-btn" data-color="8b5cf6"
+                                            style="background: #8b5cf6;"></button>
+                                        <button class="color-btn" data-color="ec4899"
+                                            style="background: #ec4899;"></button>
+                                        <button class="color-btn" data-color="14b8a6"
+                                            style="background: #14b8a6;"></button>
+                                        <button class="color-btn" data-color="6366f1"
+                                            style="background: #6366f1;"></button>
+                                        <button class="color-btn" data-color="06b6d4"
+                                            style="background: #06b6d4;"></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <input type="file" id="avatar-file-input" accept="image/*" style="display: none;">
+                            <button class="btn-secondary" id="upload-avatar-btn">
+                                <i class="fas fa-upload"></i> <span data-i18n="uploadPicture">Upload Picture</span>
+                            </button>
+                            <button id="save-profile-btn" class="btn-primary" data-i18n="saveProfile">Save Profile</button>
+                            <span class="upload-status" id="upload-status"></span>
+                        </div>
+                    </div>
+                    <div class="card settings-card">
+                        <h3><i class="fas fa-robot"></i> <span data-i18n="aiSettings">AI Settings</span></h3>
+                        <div class="form-group">
+                            <label for="settings-ai-character" data-i18n="aiCharacter">AI Character</label>
+                            <select id="settings-ai-character">
+                                <option value="assistant" data-i18n="charAssistant">Assistant (General Helper)</option>
+                                <option value="advisor" data-i18n="charAdvisor">Advisor (Strategic Guidance)</option>
+                                <option value="trainer" data-i18n="charTrainer">Trainer (Practice & Drills)</option>
+                                <option value="teacher" data-i18n="charTeacher">Teacher (Detailed Explanations)</option>
+                                <option value="motivator" data-i18n="charMotivator">Motivator (Encouragement)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="settings-ai-conscience" data-i18n="aiConscience">AI Conscience</label>
+                            <select id="settings-ai-conscience">
+                                <option value="smart" data-i18n="consSmart">Smart (Detailed Responses)</option>
+                                <option value="moderate" data-i18n="consModerate">Moderate (Balanced)</option>
+                                <option value="fast" data-i18n="consFast">Fast (Quick & Concise)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="settings-ai-provider" data-i18n="aiProvider">AI Provider</label>
+                            <select id="settings-ai-provider">
+                                <option value="puter" selected data-i18n="puterModelsOption">Puter.js AI Models</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="model-dropdown-group">
+                            <label for="settings-ai-model" data-i18n="aiModelLabel">Model</label>
+                            <div class="model-select-group">
+                                <select id="settings-ai-model">
+                                    <option value="" disabled data-i18n="loadingPuterModels">Loading Puter.js models...</option>
+                                </select>
+                                <button id="refresh-models-btn" class="btn-secondary btn-sm"
+                                    title="Refresh Puter.js models" data-i18n-title="refreshPuterModels">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-group" id="puter-account-group">
+                            <label data-i18n="puterAccount">Puter Account</label>
+                            <div class="puter-account-box">
+                                <span id="settings-puter-status" class="puter-account-status" data-i18n="puterNotSignedIn">Not signed in — sign in to use Puter.js AI</span>
+                                <div class="puter-account-actions">
+                                    <button type="button" id="settings-puter-signin-btn" class="btn-primary btn-sm">
+                                        <i class="fas fa-cloud"></i> <span data-i18n="puterSignInBtn">Sign in with Puter</span>
+                                    </button>
+                                    <button type="button" id="settings-puter-signout-btn" class="btn-secondary btn-sm" style="display: none;" data-i18n="puterSignOutBtn">
+                                        Disconnect
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Appearance + Timer Settings -->
+                    <div class="card settings-card">
+                        <h3><i class="fas fa-palette"></i> <span data-i18n="appearance">Appearance</span></h3>
+                        <div class="form-group">
+                            <label data-i18n="themeLabel">Theme</label>
+                            <div class="theme-options">
+                                <button class="theme-btn active" data-theme="light">
+                                    <i class="fas fa-sun"></i> <span data-i18n="lightTheme">Light</span>
+                                </button>
+                                <button class="theme-btn" data-theme="dark">
+                                    <i class="fas fa-moon"></i> <span data-i18n="darkTheme">Dark</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="settings-accent" data-i18n="accentColor">Accent Color</label>
+                            <select id="settings-accent">
+                                <option value="blue" data-i18n="colorBlueDefault">Blue (Default)</option>
+                                <option value="green" data-i18n="colorGreen">Green</option>
+                                <option value="purple" data-i18n="colorPurple">Purple</option>
+                                <option value="orange" data-i18n="colorOrange">Orange</option>
+                                <option value="pink" data-i18n="colorPink">Pink</option>
+                                <option value="red" data-i18n="colorRed">Red</option>
+                                <option value="teal" data-i18n="colorTeal">Teal</option>
+                                <option value="indigo" data-i18n="colorIndigo">Indigo</option>
+                                <option value="cyan" data-i18n="colorCyan">Cyan</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="settings-theme-style" data-i18n="themeStyle">Theme Style</label>
+                            <select id="settings-theme-style">
+                                <option value="default" data-i18n="styleDefault">Default</option>
+                                <option value="neon" data-i18n="styleNeon">Neon Cyberpunk</option>
+                                <option value="nature" data-i18n="styleNature">Nature Forest</option>
+                                <option value="minimal" data-i18n="styleMinimal">Minimal Clean</option>
+                                <option value="retro" data-i18n="styleRetro">Retro Vintage</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="card settings-card">
+                        <h3><i class="fas fa-clock"></i> <span data-i18n="timerSettings">Timer Settings</span></h3>
+                        <div class="form-group">
+                            <label for="settings-default-timer" data-i18n="defaultTimerDuration">Default Timer Duration</label>
+                            <select id="settings-default-timer">
+                                <option value="15" data-i18n="min15">15 minutes</option>
+                                <option value="25" selected data-i18n="min25Pomodoro">25 minutes (Pomodoro)</option>
+                                <option value="45" data-i18n="min45">45 minutes</option>
+                                <option value="60" data-i18n="min60">60 minutes</option>
+                                <option value="90" data-i18n="min90">90 minutes</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="settings-sound-enabled" checked>
+                                <span data-i18n="playSoundTimer">Play sound when timer ends</span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label for="settings-timezone"><i class="fas fa-globe"></i> <span data-i18n="timeZone">Time Zone</span></label>
+                            <select id="settings-timezone">
+                                <option value="auto" data-i18n="autoDetect">Auto-detect</option>
+                                <optgroup label="Americas">
+                                    <option value="America/New_York">Eastern Time (New York)</option>
+                                    <option value="America/Chicago">Central Time (Chicago)</option>
+                                    <option value="America/Denver">Mountain Time (Denver)</option>
+                                    <option value="America/Los_Angeles">Pacific Time (Los Angeles)</option>
+                                    <option value="America/Anchorage">Alaska (Anchorage)</option>
+                                    <option value="Pacific/Honolulu">Hawaii (Honolulu)</option>
+                                    <option value="America/Toronto">Toronto</option>
+                                    <option value="America/Vancouver">Vancouver</option>
+                                    <option value="America/Mexico_City">Mexico City</option>
+                                    <option value="America/Bogota">Bogotá</option>
+                                    <option value="America/Lima">Lima</option>
+                                    <option value="America/Santiago">Santiago</option>
+                                    <option value="America/Buenos_Aires">Buenos Aires</option>
+                                    <option value="America/Sao_Paulo">São Paulo</option>
+                                </optgroup>
+                                <optgroup label="Europe">
+                                    <option value="Europe/London">London (GMT/BST)</option>
+                                    <option value="Europe/Paris">Paris (CET)</option>
+                                    <option value="Europe/Berlin">Berlin (CET)</option>
+                                    <option value="Europe/Madrid">Madrid (CET)</option>
+                                    <option value="Europe/Rome">Rome (CET)</option>
+                                    <option value="Europe/Amsterdam">Amsterdam (CET)</option>
+                                    <option value="Europe/Zurich">Zurich (CET)</option>
+                                    <option value="Europe/Stockholm">Stockholm (CET)</option>
+                                    <option value="Europe/Athens">Athens (EET)</option>
+                                    <option value="Europe/Helsinki">Helsinki (EET)</option>
+                                    <option value="Europe/Moscow">Moscow (MSK)</option>
+                                    <option value="Europe/Istanbul">Istanbul</option>
+                                </optgroup>
+                                <optgroup label="Africa">
+                                    <option value="Africa/Johannesburg">Johannesburg (SAST)</option>
+                                    <option value="Africa/Cairo">Cairo (EET)</option>
+                                    <option value="Africa/Lagos">Lagos (WAT)</option>
+                                    <option value="Africa/Nairobi">Nairobi (EAT)</option>
+                                    <option value="Africa/Casablanca">Casablanca</option>
+                                </optgroup>
+                                <optgroup label="Asia">
+                                    <option value="Asia/Dubai">Dubai (GST)</option>
+                                    <option value="Asia/Riyadh">Riyadh (AST)</option>
+                                    <option value="Asia/Karachi">Karachi (PKT)</option>
+                                    <option value="Asia/Kolkata">India (IST)</option>
+                                    <option value="Asia/Dhaka">Dhaka (BST)</option>
+                                    <option value="Asia/Bangkok">Bangkok (ICT)</option>
+                                    <option value="Asia/Singapore">Singapore (SGT)</option>
+                                    <option value="Asia/Hong_Kong">Hong Kong (HKT)</option>
+                                    <option value="Asia/Shanghai">Shanghai (CST)</option>
+                                    <option value="Asia/Tokyo">Tokyo (JST)</option>
+                                    <option value="Asia/Seoul">Seoul (KST)</option>
+                                    <option value="Asia/Jakarta">Jakarta (WIB)</option>
+                                </optgroup>
+                                <optgroup label="Oceania">
+                                    <option value="Australia/Sydney">Sydney (AEST)</option>
+                                    <option value="Australia/Melbourne">Melbourne (AEST)</option>
+                                    <option value="Australia/Perth">Perth (AWST)</option>
+                                    <option value="Australia/Brisbane">Brisbane (AEST)</option>
+                                    <option value="Pacific/Auckland">Auckland (NZST)</option>
+                                    <option value="Pacific/Fiji">Fiji</option>
+                                </optgroup>
+                            </select>
+                            <p class="subtext" style="margin-top: 6px; font-size: 0.8rem;" data-i18n="timezoneDesc">Sets the clock display and
+                                calendar time zone.</p>
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Data Management + Language Preference -->
+                    <div class="card settings-card">
+                        <h3><i class="fas fa-database"></i> <span data-i18n="dataManagement">Data Management</span></h3>
+                        <div class="data-actions">
+                            <button id="export-data-btn" class="btn-secondary">
+                                <i class="fas fa-download"></i> <span data-i18n="exportData">Export Data</span>
+                            </button>
+                            <button id="import-data-btn" class="btn-secondary">
+                                <i class="fas fa-upload"></i> <span data-i18n="importData">Import Data</span>
+                            </button>
+                            <input type="file" id="import-file-input" accept=".json" style="display: none;">
+                            <button id="clear-data-btn" class="btn-danger">
+                                <i class="fas fa-trash"></i> <span data-i18n="clearAll">Clear All Data</span>
+                            </button>
+                        </div>
+                        <p class="subtext" style="margin-top: 15px;" data-i18n="dataManagementDesc">Export your data to backup tasks, schedule, and
+                            settings. Import to restore.</p>
+                    </div>
+                    <div class="card settings-card">
+                        <h3><i class="fas fa-language"></i> <span data-i18n="languagePreference">Language Preference</span></h3>
+                        <div class="form-group">
+                            <label for="settings-language" data-i18n="displayLanguage">Display Language</label>
+                            <select id="settings-language">
+                                <option value="en" selected>English (Default)</option>
+                                <option value="fr">Français (French)</option>
+                                <option value="es">Español (Spanish)</option>
+                                <option value="pt">Português (Portuguese)</option>
+                                <option value="de">Deutsch (German)</option>
+                                <option value="zh">中文 (Chinese)</option>
+                                <option value="ja">日本語 (Japanese)</option>
+                                <option value="ko">한국어 (Korean)</option>
+                                <option value="ar">العربية (Arabic)</option>
+                                <option value="hi">हिन्दी (Hindi)</option>
+                                <option value="sw">Kiswahili (Swahili)</option>
+                            </select>
+                        </div>
+                        <div class="language-preview">
+                            <i class="fas fa-globe"></i>
+                            <span id="language-preview-text" data-i18n="interfaceLang">Interface language: English</span>
+                        </div>
+                        <p class="subtext" style="margin-top: 10px;" data-i18n="languagePreferenceDesc">Sets the display language for the website
+                            interface.</p>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </section>
+
+    <!-- AI AVATAR MODAL -->
+    <div id="ai-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 data-i18n="customizeStuBot">Customize STU-BOT</h2>
+            <p data-i18n="chooseAiAppearance">Choose your AI companion's appearance:</p>
+            <div class="avatar-selection">
+                <div class="avatar-option selected" data-icon="fa-robot"><i class="fas fa-robot"></i></div>
+                <div class="avatar-option" data-icon="fa-brain"><i class="fas fa-brain"></i></div>
+                <div class="avatar-option" data-icon="fa-dragon"><i class="fas fa-dragon"></i></div>
+                <div class="avatar-option" data-icon="fa-hat-wizard"><i class="fas fa-hat-wizard"></i></div>
+                <div class="avatar-option" data-icon="fa-user-astronaut"><i class="fas fa-user-astronaut"></i></div>
+            </div>
+            <button id="save-avatar" class="btn-primary" style="width: 100%; margin-top: 20px;" data-i18n="save">Save</button>
+        </div>
+    </div>
+
+    <!-- ADD EVENT MODAL -->
+    <div id="event-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-event-modal">&times;</span>
+            <h2 data-i18n="addScheduleEvent">Add Schedule Event</h2>
+            <div class="form-group">
+                <label for="event-day" data-i18n="dayLabel">Day</label>
+                <select id="event-day">
+                    <option value="monday" data-i18n="monday">Monday</option>
+                    <option value="tuesday" data-i18n="tuesday">Tuesday</option>
+                    <option value="wednesday" data-i18n="wednesday">Wednesday</option>
+                    <option value="thursday" data-i18n="thursday">Thursday</option>
+                    <option value="friday" data-i18n="friday">Friday</option>
+                    <option value="saturday" data-i18n="saturday">Saturday</option>
+                    <option value="sunday" data-i18n="sunday">Sunday</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="event-title" data-i18n="eventTitle">Event Title</label>
+                <input type="text" id="event-title" placeholder="e.g., Math Class" data-i18n-placeholder="eventTitlePlaceholder">
+            </div>
+            <div class="form-group">
+                <label for="event-time" data-i18n="timeLabel">Time</label>
+                <input type="time" id="event-time">
+            </div>
+            <button id="save-event-btn" class="btn-primary" style="width: 100%; margin-top: 20px;" data-i18n="addEvent">Add Event</button>
+        </div>
+    </div>
+
+    <!-- REFLECTION MODAL -->
+    <div id="reflection-modal" class="modal">
+        <div class="modal-content reflection-modal-content">
+            <span class="close-reflection-modal">&times;</span>
+            <h2 id="reflection-modal-title" data-i18n="addWeeklyReflection">Add Weekly Reflection</h2>
+            <div class="form-group">
+                <label for="reflection-week" data-i18n="weekOf">Week Of</label>
+                <input type="date" id="reflection-week">
+            </div>
+            <div class="form-group">
+                <label for="reflection-achievements"><i class="fas fa-trophy"></i> <span data-i18n="achievementsHighlights">Achievements & Highlights</span></label>
+                <textarea id="reflection-achievements" rows="3"
+                    placeholder="What did you accomplish this week? What are you proud of?" data-i18n-placeholder="achievementsPlaceholder"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="reflection-challenges"><i class="fas fa-bolt"></i> <span data-i18n="challengesFaced">Challenges Faced</span></label>
+                <textarea id="reflection-challenges" rows="3"
+                    placeholder="What was difficult? What obstacles did you encounter?" data-i18n-placeholder="challengesPlaceholder"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="reflection-goals"><i class="fas fa-bullseye"></i> <span data-i18n="goalsNextWeek">Goals for Next Week</span></label>
+                <textarea id="reflection-goals" rows="3"
+                    placeholder="What do you want to achieve next week?" data-i18n-placeholder="goalsPlaceholder"></textarea>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-heart"></i> <span data-i18n="howWasWeek">How was your week?</span></label>
+                <div class="mood-selector" id="mood-selector">
+                    <button class="mood-btn mood-great" data-mood="great" title="Great" data-i18n-title="moodGreat"><i
+                            class="fas fa-face-grin-stars"></i><span data-i18n="moodGreat">Great</span></button>
+                    <button class="mood-btn mood-good" data-mood="good" title="Good" data-i18n-title="moodGood"><i
+                            class="fas fa-face-smile"></i><span data-i18n="moodGood">Good</span></button>
+                    <button class="mood-btn mood-okay" data-mood="okay" title="Okay" data-i18n-title="moodOkay"><i
+                            class="fas fa-face-meh"></i><span data-i18n="moodOkay">Okay</span></button>
+                    <button class="mood-btn mood-tough" data-mood="tough" title="Tough" data-i18n-title="moodTough"><i
+                            class="fas fa-face-frown"></i><span data-i18n="moodTough">Tough</span></button>
+                    <button class="mood-btn mood-struggling" data-mood="struggling" title="Hard" data-i18n-title="moodHard"><i
+                            class="fas fa-face-sad-tear"></i><span data-i18n="moodHard">Hard</span></button>
+                </div>
+            </div>
+            <input type="hidden" id="reflection-edit-id" value="">
+            <button id="save-reflection-btn" class="btn-primary" style="width: 100%; margin-top: 20px;" data-i18n="saveReflection">Save
+                Reflection</button>
+        </div>
+    </div>
+
+    <!-- RESOURCE MODAL -->
+    <div id="resource-modal" class="modal">
+        <div class="modal-content reflection-modal-content">
+            <span class="close-resource-modal">&times;</span>
+            <h2 id="resource-modal-title" data-i18n="addNewResource">Add New Resource</h2>
+            <div class="form-group">
+                <label for="resource-name"><i class="fas fa-tag"></i> <span data-i18n="resourceName">Name</span></label>
+                <input type="text" id="resource-name" placeholder="e.g., Khan Academy" data-i18n-placeholder="resourceNamePlaceholder">
+            </div>
+            <div class="form-group">
+                <label for="resource-desc"><i class="fas fa-align-left"></i> <span data-i18n="resourceDesc">Description</span></label>
+                <input type="text" id="resource-desc" placeholder="e.g., Free online courses" data-i18n-placeholder="resourceDescPlaceholder">
+            </div>
+            <div class="form-group">
+                <label for="resource-url"><i class="fas fa-link"></i> <span data-i18n="resourceUrl">URL</span></label>
+                <input type="url" id="resource-url" placeholder="https://example.com">
+            </div>
+            <div class="form-group">
+                <label for="resource-color"><i class="fas fa-palette"></i> <span data-i18n="iconColor">Icon Color</span></label>
+                <select id="resource-color">
+                    <option value="blue" data-i18n="colorBlue">Blue</option>
+                    <option value="red" data-i18n="colorRed">Red</option>
+                    <option value="green" data-i18n="colorGreen">Green</option>
+                    <option value="purple" data-i18n="colorPurple">Purple</option>
+                    <option value="orange" data-i18n="colorOrange">Orange</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="resource-icon"><i class="fas fa-icons"></i> <span data-i18n="iconLabel">Icon</span></label>
+                <select id="resource-icon">
+                    <option value="fa-globe" data-i18n="iconGlobe">Globe</option>
+                    <option value="fa-graduation-cap" data-i18n="iconGradCap">Graduation Cap</option>
+                    <option value="fa-book" data-i18n="iconBook">Book</option>
+                    <option value="fa-file-pdf" data-i18n="iconPdf">PDF</option>
+                    <option value="fa-video" data-i18n="iconVideo">Video</option>
+                    <option value="fa-code" data-i18n="iconCode">Code</option>
+                    <option value="fa-calculator" data-i18n="iconCalculator">Calculator</option>
+                </select>
+            </div>
+            <button id="save-resource-btn" class="btn-primary" style="width: 100%; margin-top: 10px;" data-i18n="saveResource">Save
+                Resource</button>
+            <button id="cancel-resource-btn" class="btn-secondary" style="width: 100%; margin-top: 10px;"
+                onclick="document.getElementById('resource-modal').style.display='none'" data-i18n="cancel">Cancel</button>
+        </div>
+    </div>
+
+    <!-- IB PREFERENCES MODAL -->
+    <div id="ib-preferences-modal" class="modal">
+        <div class="modal-content reflection-modal-content ib-prefs-modal-content">
+            <span class="close-ib-prefs-modal">&times;</span>
+            <h2><i class="fas fa-sliders-h"></i> <span data-i18n="ibPrefsModalTitle">IB Website Preferences</span></h2>
+            <p class="subtext" style="text-align: center; margin-bottom: 18px;" data-i18n="ibPrefsModalDesc">
+                Customize your IB profile to get more accurate website suggestions.
+            </p>
+            <div class="ib-prefs-row">
+                <div class="form-group">
+                    <label for="ib-pref-programme" data-i18n="ibProgrammeLabel">IB Programme</label>
+                    <select id="ib-pref-programme">
+                        <option value="all" data-i18n="ibProgAll">All Programmes</option>
+                        <option value="dp" data-i18n="ibProgDP">DP (Diploma Programme)</option>
+                        <option value="myp" data-i18n="ibProgMYP">MYP (Middle Years)</option>
+                        <option value="cp" data-i18n="ibProgCP">CP (Career-related)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="ib-pref-level" data-i18n="ibLevelLabel">Course Level</label>
+                    <select id="ib-pref-level">
+                        <option value="all" data-i18n="ibLevelAll">Both HL & SL</option>
+                        <option value="hl" data-i18n="ibLevelHL">Higher Level (HL)</option>
+                        <option value="sl" data-i18n="ibLevelSL">Standard Level (SL)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label data-i18n="ibSubjectsLabel">Your IB Subjects (leave empty for all)</label>
+                <div id="ib-pref-subjects" class="ib-chip-grid"></div>
+            </div>
+            <div class="form-group">
+                <label data-i18n="ibGoalsLabel">What help do you need? (leave empty for all)</label>
+                <div id="ib-pref-goals" class="ib-chip-grid"></div>
+            </div>
+            <div class="ib-prefs-actions">
+                <button id="ib-reset-prefs-btn" class="btn-secondary" data-i18n="ibResetPreferences">Reset</button>
+                <button id="ib-save-prefs-btn" class="btn-primary" data-i18n="ibSavePreferences">Save Preferences</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="translations.js"></script>
+    <script src="ib-websites.js"></script>
+    <script src="ib-websites-i18n.js"></script>
+    <script src="weekly-achievements-i18n.js"></script>
+    <script src="weekly-achievements.js"></script>
+    <script src="firebase-sync.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
